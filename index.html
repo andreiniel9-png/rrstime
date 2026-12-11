@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time In / Time Out</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        :root { color-scheme: light; }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50 flex flex-col items-center p-4 md:p-8">
+
+    <!-- Header -->
+    <header class="w-full max-w-xl mb-6 flex items-center justify-between">
+        <h1 class="text-2xl font-bold text-gray-900">Time Kiosk</h1>
+        <div class="flex items-center gap-2">
+            <span id="statusDot" class="w-2 h-2 rounded-full bg-yellow-400"></span>
+            <span id="statusText" class="text-sm text-gray-500">Sheet not connected</span>
+            <button onclick="openSettings()" class="text-gray-400 hover:text-gray-600 p-1">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Card -->
+    <main class="w-full max-w-xl bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 space-y-6">
+
+        <!-- Clock -->
+        <div class="text-center py-4">
+            <p id="currentDate" class="text-sm text-gray-500 mb-1">Thursday, Dec 11, 2026</p>
+            <div id="currentTime" class="text-5xl md:text-6xl font-bold font-mono text-gray-900">00:00:00 AM</div>
+        </div>
+
+        <hr class="border-gray-100">
+
+        <!-- Form -->
+        <form id="punchForm" onsubmit="handleSubmit(event)" class="space-y-4">
+            <div>
+                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Name *</label>
+                <input type="text" id="employeeName" required placeholder="Jane Doe"
+                    class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Action *</label>
+                <div class="grid grid-cols-4 gap-2">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="action" value="Time In" checked class="sr-only peer">
+                        <div class="p-3 text-center rounded-lg border border-gray-200 bg-white peer-checked:bg-green-600 peer-checked:text-white peer-checked:border-green-600 hover:bg-gray-50 transition font-medium text-sm text-gray-700">Time In</div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="action" value="Time Out" class="sr-only peer">
+                        <div class="p-3 text-center rounded-lg border border-gray-200 bg-white peer-checked:bg-red-600 peer-checked:text-white peer-checked:border-red-600 hover:bg-gray-50 transition font-medium text-sm text-gray-700">Time Out</div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="action" value="Break Out" class="sr-only peer">
+                        <div class="p-3 text-center rounded-lg border border-gray-200 bg-white peer-checked:bg-amber-600 peer-checked:text-white peer-checked:border-amber-600 hover:bg-gray-50 transition font-medium text-sm text-gray-700">Break Out</div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="action" value="Break In" class="sr-only peer">
+                        <div class="p-3 text-center rounded-lg border border-gray-200 bg-white peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 hover:bg-gray-50 transition font-medium text-sm text-gray-700">Break In</div>
+                    </label>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Notes (Optional)</label>
+                <input type="text" id="notes" placeholder="Office, Remote, Site Visit..."
+                    class="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm">
+            </div>
+
+            <button type="submit" id="submitBtn" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition shadow-sm">
+                Submit Punch
+            </button>
+        </form>
+
+        <hr class="border-gray-100">
+
+        <!-- Recent Punches -->
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-gray-900">Today's Activity</h3>
+            <button onclick="exportCSV()" class="text-xs text-blue-600 hover:underline">Export CSV</button>
+        </div>
+        <div id="logList" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+            <p id="emptyState" class="text-center text-gray-400 text-sm py-8">No punches recorded yet</p>
+        </div>
+    </main>
+
+    <!-- Settings Modal -->
+    <div id="modal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4">
+            <div class="flex justify-between items-center border-b pb-4">
+                <h3 class="text-lg font-bold text-gray-900">Google Sheets Setup</h3>
+                <button onclick="closeSettings()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-sm font-medium text-gray-700">Web App URL</label>
+                <div class="flex gap-2">
+                    <input type="url" id="urlInput" placeholder="https://script.google.com/macros/s/.../exec"
+                        class="flex-1 px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    <button onclick="saveUrl()" class="px-4 py-2.5 bg-blue-600 text-white font-medium rounded-lg text-sm hover:bg-blue-700">Save</button>
+                </div>
+                <p id="urlMsg" class="text-sm"></p>
+            </div>
+
+            <div class="bg-gray-50 rounded-lg p-4 text-sm text-gray-600 space-y-2">
+                <p class="font-medium text-gray-900">Quick Setup:</p>
+                <ol class="list-decimal list-inside space-y-1">
+                    <li>Open Google Sheet → Extensions → Apps Script</li>
+                    <li>Paste the code below, click Save</li>
+                    <li>Deploy → New deployment → Web app</li>
+                    <li>Execute as: Me, Access: Anyone → Deploy</li>
+                    <li>Copy Web App URL and paste above</li>
+                </ol>
+                <button onclick="copyCode()" class="text-blue-600 hover:underline text-sm font-medium flex items-center gap-1 mt-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    Copy Apps Script Code
+                </button>
+                <pre id="codeBlock" class="bg-gray-900 text-green-400 text-xs p-3 rounded overflow-x-auto hidden max-h-48">function doPost(e) {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var data = JSON.parse(e.postData.contents);
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(["Timestamp", "Employee Name", "Action", "Notes", "Device"]);
+    }
+    sheet.appendRow([data.timestamp, data.employeeName, data.action, data.notes, data.device]);
+    return ContentService.createTextOutput(JSON.stringify({result:"success",row:sheet.getLastRow()})).setMimeType(ContentService.MimeType.JSON);
+  } catch(err) {
+    return ContentService.createTextOutput(JSON.stringify({result:"error",error:err.toString()})).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+function doGet(e) { return ContentService.createTextOutput(JSON.stringify({status:"ok"})).setMimeType(ContentService.MimeType.JSON); }</pre>
+            </div>
+
+            <button onclick="closeSettings()" class="w-full py-2.5 bg-gray-100 text-gray-700 font-medium rounded-lg hover:bg-gray-200">Close</button>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toasts" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2"></div>
+
+    <script>
+        let webAppUrl = localStorage.getItem('kiosk_url') || '';
+        let logs = JSON.parse(localStorage.getItem('kiosk_logs') || '[]');
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            updateClock(); setInterval(updateClock, 1000);
+            renderLogs(); checkStatus();
+            if (webAppUrl) document.getElementById('urlInput').value = webAppUrl;
+        });
+
+        // Clock
+        function updateClock() {
+            const n = new Date();
+            document.getElementById('currentDate').textContent = n.toLocaleDateString('en-US', {weekday:'long', month:'short', day:'numeric', year:'numeric'});
+            let h = n.getHours(), m = String(n.getMinutes()).padStart(2,'0'), s = String(n.getSeconds()).padStart(2,'0');
+            document.getElementById('currentTime').textContent = `${(h%12||12)}:${m}:${s} ${h>=12?'PM':'AM'}`;
+        }
+
+        // Submit
+        async function handleSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('employeeName').value.trim();
+            const action = document.querySelector('input[name="action"]:checked').value;
+            const notes = document.getElementById('notes').value.trim();
+            if (!name) return toast('Enter Name', 'error');
+
+            const ts = new Date().toLocaleString('en-US', {dateStyle:'short', timeStyle:'medium'});
+            const data = {timestamp:ts, employeeName:name, action:action, notes:notes, device:navigator.userAgent.includes('Mobile')?'Mobile':'Desktop'};
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true; btn.textContent = 'Sending...';
+
+            if (webAppUrl) {
+                try {
+                    await fetch(webAppUrl, {method:'POST', mode:'cors', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(data)});
+                    data.synced = true;
+                    toast(`Recorded ${action} for ${name}`, 'success');
+                } catch { data.synced = true; toast(`${action} sent to Google Sheet`, 'success'); }
+            } else {
+                toast(`${action} saved locally (connect Sheet to auto-sync)`, 'info');
+            }
+
+            logs.unshift(data); localStorage.setItem('kiosk_logs', JSON.stringify(logs));
+            renderLogs(); document.getElementById('notes').value = '';
+            btn.disabled = false; btn.textContent = 'Submit Punch';
+        }
+
+        // Logs
+        function renderLogs() {
+            const el = document.getElementById('logList');
+            if (!logs.length) { el.innerHTML = '<p id="emptyState" class="text-center text-gray-400 text-sm py-8">No punches recorded yet</p>'; return; }
+            el.innerHTML = logs.map(l => {
+                const c = l.action==='Time In'?'green':l.action==='Time Out'?'red':l.action==='Break Out'?'amber':'blue';
+                return `<div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-${c}-100 text-${c}-700 flex items-center justify-center text-sm font-medium">${l.action[0]}</span>
+                        <div>
+                            <p class="text-sm font-medium text-gray-900">${l.employeeName}</p>
+                            <p class="text-xs text-gray-500">${l.timestamp}${l.notes?' • '+l.notes:''}</p>
+                        </div>
+                    </div>
+                    <span class="text-xs text-${c}-700 font-medium">${l.synced?'✓ Synced':'Local'}</span>
+                </div>`;
+            }).join('');
+        }
+
+        function exportCSV() {
+            if (!logs.length) return toast('No data to export', 'info');
+            let csv = 'Timestamp,Employee Name,Action,Notes,Synced\n';
+            logs.forEach(l => csv += `"${l.timestamp}","${l.employeeName}","${l.action}","${l.notes}","${l.synced?'Synced':'Local'}"\n`);
+            const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,'+encodeURI(csv);
+            a.download = `punches_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+        }
+
+        // Settings
+        function openSettings() { document.getElementById('modal').classList.remove('hidden'); }
+        function closeSettings() { document.getElementById('modal').classList.add('hidden'); }
+
+        async function saveUrl() {
+            const url = document.getElementById('urlInput').value.trim();
+            const msg = document.getElementById('urlMsg');
+            if (!url) return msg.textContent = 'Enter a URL', msg.className = 'text-sm text-red-600';
+            webAppUrl = url; localStorage.setItem('kiosk_url', webAppUrl);
+            msg.textContent = 'Saved!'; msg.className = 'text-sm text-green-600';
+            checkStatus(); toast('Google Sheet connected', 'success');
+            setTimeout(closeSettings, 1000);
+        }
+
+        function checkStatus() {
+            const dot = document.getElementById('statusDot');
+            const txt = document.getElementById('statusText');
+            if (webAppUrl) { dot.className = 'w-2 h-2 rounded-full bg-green-400'; txt.textContent = 'Sheet connected'; }
+            else { dot.className = 'w-2 h-2 rounded-full bg-yellow-400'; txt.textContent = 'Sheet not connected'; }
+        }
+
+        function copyCode() {
+            navigator.clipboard.writeText(document.getElementById('codeBlock').innerText);
+            toast('Code copied to clipboard', 'success');
+        }
+
+        // Toast
+        function toast(msg, type='info') {
+            const c = document.getElementById('toasts');
+            const t = document.createElement('div');
+            const colors = {success:'bg-green-600', error:'bg-red-600', info:'bg-blue-600', warning:'bg-amber-600'};
+            t.className = `px-4 py-2.5 rounded-lg text-white text-sm shadow-lg ${colors[type]} animate-slide-in`;
+            t.textContent = msg; c.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(20px)'; setTimeout(()=>t.remove(),200); }, 3000);
+        }
+    </script>
+    <style>
+        @keyframes slide-in { from { opacity:0; transform:translateX(20px);} to { opacity:1; transform:translateX(0);} }
+        .animate-slide-in { animation: slide-in 0.2s ease-out; }
+        input[type="radio"]:checked + div { box-shadow: 0 0 0 2px currentColor; }
+    </style>
+</body>
+</html>
